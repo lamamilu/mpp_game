@@ -2,6 +2,10 @@ package io.github.lamamilu.mpp_game;
 
 import com.badlogic.gdx.Screen;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.utils.ScreenUtils;
+
 /** First screen of the application. Displayed after the application is created. */
 public class FirstScreen implements Screen {
     @Override
@@ -11,7 +15,11 @@ public class FirstScreen implements Screen {
 
     @Override
     public void render(float delta) {
-        // Draw your screen here. "delta" is the time since last render in seconds.
+        if (Gdx.input.isTouched()) {
+            ScreenUtils.clear(Color.BLUE);
+        } else {
+            ScreenUtils.clear(Color.BLACK);
+        }
     }
 
     @Override
