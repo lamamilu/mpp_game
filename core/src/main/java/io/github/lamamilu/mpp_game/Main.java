@@ -47,7 +47,10 @@ public class Main extends Game {
 
         batch = new SpriteBatch();
         viewport = new FitViewport(8, 8);
+
         font = new BitmapFont();
+        font.setUseIntegerPositions(false);
+		font.getData().setScale(viewport.getWorldHeight() / Gdx.graphics.getHeight());
 
         guySprite = new Sprite(guyTexture);
         guySprite.setSize(1,2);
@@ -104,7 +107,7 @@ public class Main extends Game {
 
         // LOGIC
 
-        if (guyRectangle.overlaps(leafRectangle)) setScreen(new FirstScreen());
+        if (guyRectangle.overlaps(leafRectangle)) setScreen(new MainMenuScreen(this));
 
         super.render();
 
