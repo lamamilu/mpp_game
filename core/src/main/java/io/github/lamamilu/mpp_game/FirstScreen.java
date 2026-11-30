@@ -16,7 +16,7 @@ import com.badlogic.gdx.utils.ScreenUtils;
 public class FirstScreen implements Screen {
     @Override
     public void show() {
-        // Prepare your screen here.
+        ScreenUtils.clear(Color.WHITE);
     }
 
     @Override

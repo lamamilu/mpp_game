@@ -3,6 +3,7 @@ package io.github.lamamilu.mpp_game;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.ScreenUtils;
@@ -21,45 +22,74 @@ import com.badlogic.gdx.utils.ScreenUtils;
 
 /** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
 public class Main extends Game {
-    SpriteBatch spriteBatch;
+    SpriteBatch batch;
     FitViewport viewport;
+    BitmapFont font;
 
     Texture guyTexture;
     Texture guy2Texture;
     Texture bgTexture;
+    Texture leafTexture;
 
     Sprite guySprite;
+    Sprite leafSprite;
+
+    Rectangle guyRectangle;
+    Rectangle leafRectangle;
 
     @Override
     public void create() {
-        // setScreen(new FirstScreen());
 
         guyTexture = new Texture("guy.png");
         guy2Texture = new Texture("guy2.png");
         bgTexture = new Texture("bg.png");
+        leafTexture = new Texture("leaf.png");
 
-        spriteBatch = new SpriteBatch();
+        batch = new SpriteBatch();
         viewport = new FitViewport(8, 8);
+        font = new BitmapFont();
 
         guySprite = new Sprite(guyTexture);
         guySprite.setSize(1,2);
+
+        leafSprite = new Sprite(leafTexture);
+        leafSprite.setSize(1,1);
+        leafSprite.setPosition(6, 0);
+
+        guyRectangle = new Rectangle();
+        leafRectangle = new Rectangle();
     }
 
     @Override
     public void render() {
+
         // DRAW
-        if (Gdx.input.isTouched()) {
-            ScreenUtils.clear(Color.BLUE);
-        } else {
-            ScreenUtils.clear(Color.WHITE);
-        }
+
+        ScreenUtils.clear(Color.WHITE);
 
         viewport.apply();
-        spriteBatch.setProjectionMatrix(viewport.getCamera().combined);
+        batch.setProjectionMatrix(viewport.getCamera().combined);
         
-        spriteBatch.begin();
+        batch.begin();
 
-        spriteBatch.draw(bgTexture, 0, 0, 8, 8); // draw the bucket with width/height of 1 meter
+        batch.draw(bgTexture, 0, 0, 8, 8); // draw the bucket with width/height of 1 meter
+        guySprite.draw(batch);
+        leafSprite.draw(batch);
+
+        batch.end();
+
+
+
+        // INPUT
+
+        float speed = 4f;
+        float delta = Gdx.graphics.getDeltaTime(); // retrieve the current delta
+
+        if (Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
+            guySprite.translateX(speed * delta); // Move the guy right
+        } else if (Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
+            guySprite.translateX(-speed * delta); // Move the guy left
+        }
 
         if (Gdx.input.isTouched()) {
             guySprite.setTexture(guy2Texture);
@@ -67,20 +97,16 @@ public class Main extends Game {
             guySprite.setTexture(guyTexture);
         }
 
-        guySprite.draw(spriteBatch);
-
-        spriteBatch.end();
-
+        guyRectangle.set(guySprite.getX(), guySprite.getY(), guySprite.getWidth(), guySprite.getHeight());
+        leafRectangle.set(leafSprite.getX(), leafSprite.getY(), leafSprite.getWidth(), leafSprite.getHeight());
 
 
-        // INPUT
-        float speed = .25f;
 
-        if (Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
-            guySprite.translateX(speed); // Move the bucket right
-        } else if (Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
-            guySprite.translateX(-speed); // Move the bucket right
-        }
+        // LOGIC
+
+        if (guyRectangle.overlaps(leafRectangle)) setScreen(new FirstScreen());
+
+        super.render();
 
     }
 
